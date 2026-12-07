@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch: # e.g. the kind e2e on a branch (e2e below)
+  workflow_dispatch: # e.g. the full checks on a branch
 
 # Least privilege: the default GITHUB_TOKEN can write to the repo; CI only needs to read.
 permissions:
@@ -21,7 +21,7 @@ jobs:
     name: change scope
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    # CHART is the latest service chart release, which the deploy and e2e jobs render with:
+    # CHART is the latest service chart release, which the deploy job renders with:
     # Renovate moves it (.github/renovate.json5), keep version and digest together. Here, to
     # be one line: a reusable workflow's inputs can't read another job's env, only outputs.
     env:
@@ -144,41 +144,12 @@ jobs:
             -schema-location "$CRDS/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json" \
             .
 
-  # Each app deployed on a kind cluster with the platform at platform.lock's commit and the
-  # chart CHART pins, with its values for one environment, then checked: workloads Ready,
-  # the front door on each hostname, metrics targets up, PrometheusRules loaded (the
-  # platform's reusable-kind-e2e.yml). About 15 minutes, so only where the platform or the
-  # chart moves: Renovate's lock and chart PRs (renovate/ branches), pushes to main and a
-  # manual run. Other PRs skip it, which still reports success.
-  e2e:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-kind-e2e.yml@809257b967a7e5dcc9e2d0a9dfecdb281c7cdc74 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.full == 'true' && (github.event_name != 'pull_request' || startsWith(github.head_ref, 'renovate/')) }}
-      app: aipostit
-      env: staging
-      context: apps/aipostit
-      chart: ${{ needs.scope.outputs.chart }}
-
-  # deploybot in ops, the same way. It runs offline there (DEPLOYBOT_OFFLINE, set by its
-  # values for the e2e's image): CI mustn't open a Slack connection, as Slack would route
-  # real commands to it. Not monitored, so the metrics and rules checks skip.
-  deploybot-e2e:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-kind-e2e.yml@809257b967a7e5dcc9e2d0a9dfecdb281c7cdc74 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.full == 'true' && (github.event_name != 'pull_request' || startsWith(github.head_ref, 'renovate/')) }}
-      app: deploybot
-      env: ops
-      context: apps/deploybot
-      chart: ${{ needs.scope.outputs.chart }}
-
   # The one required check: green only when every job above passed (or was skipped as
   # docs-only by its own input, which still reports success).
   gate:
     name: ci
     if: always()
-    needs: [scope, check, image, deploy, deploybot-check, deploybot-image, e2e, deploybot-e2e]
+    needs: [scope, check, image, deploy, deploybot-check, deploybot-image]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

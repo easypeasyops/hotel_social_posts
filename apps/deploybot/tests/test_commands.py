@@ -89,6 +89,7 @@ def test_github_failing_is_said_privately(settings: Settings) -> None:
     [
         (STAGING, "v0.5.3"),
         (STAGING.replace(" # aipostit v0.5.3", ""), "`sha256:aaaaaaaaaaaa`"),  # a hand edit
+        (STAGING.replace(" # aipostit v0.5.3", " # v0.5.3"), "v0.5.3"),  # an older line
         ("environment: prod\n", "no image"),
     ],
 )

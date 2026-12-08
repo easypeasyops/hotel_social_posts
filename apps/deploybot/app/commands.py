@@ -13,9 +13,11 @@ from app.config import Settings
 log = logging.getLogger(__name__)
 
 ENVS = ("staging", "prod")
-# The line .github/scripts/deploy-pr.sh writes: digest: "sha256:…" # <app> vX.Y.Z[, …]
+# The line .github/scripts/deploy-pr.sh writes: digest: "sha256:…" # <app> vX.Y.Z[, …], or
+# an older hand-written one without the app: # vX.Y.Z (links' prod.yaml until its first promote).
 DIGEST_LINE = re.compile(
-    r'^  digest: "(?P<digest>sha256:[0-9a-f]{64})"(?: # [a-z0-9-]+ v(?P<version>\d+\.\d+\.\d+))?',
+    r'^  digest: "(?P<digest>sha256:[0-9a-f]{64})"'
+    r"(?: # (?:[a-z0-9-]+ )?v(?P<version>\d+\.\d+\.\d+))?",
     re.MULTILINE,
 )
 HELP = "\n".join(

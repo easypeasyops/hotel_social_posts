@@ -1,13 +1,15 @@
 # deploybot's one environment, namespace deploybot-ops on the laptop cluster: a tool for
-# aipostit's releases, not a stage of them, so no staging. The release it runs: Argo CD
-# deploys whatever is here on main. A new release gets no deploy PR (release.yml opens those
+# links' shortly releases (PT-177), not a stage of them, so no staging. The release it runs:
+# Argo CD deploys whatever is here on main. A new release gets no deploy PR (release.yml opens those
 # for staging only): set the digest from the release's notes in a PR (RUNBOOK, Release it).
 environment: ops
 image:
-  digest: "sha256:0e2c2bf838e10f3329195ac9decc42d9e038bd5d7761e6f946639e9b0d2a11bd" # deploybot v0.2.1
+  digest: "sha256:168d339e6c28ad36dc4b914d23ce2d3a461f3665e26455749488b60692fef7af" # deploybot v0.3.0
 config:
+  app: shortly # /shortly, links' workflows and apps/shortly/deploy/envs/
+  githubRepository: easypeasyops/links
   slackTeamId: "T0CFP51C0KF"
-  slackChannelId: "C0CG98UC3T9" # #aipostit-deploys
+  slackChannelId: "C0CQE26ERQS" # #shortly-deploys
   allowedUsers: "U0CGNQPSLKA" # Emrah
   githubAppClientId: "Iv23li1TqEWsQGBgPSWz" # easypeasyops-deploybot
-  githubAppInstallationId: "181074437"
+  githubAppInstallationId: "181074437" # its installation, now on links

@@ -4,7 +4,7 @@
 # for staging only): set the digest from the release's notes in a PR (RUNBOOK, Release it).
 environment: ops
 image:
-  digest: "sha256:168d339e6c28ad36dc4b914d23ce2d3a461f3665e26455749488b60692fef7af" # deploybot v0.3.0
+  digest: "sha256:3018265dc6b932153420f00128b667a8d2027f8ce67ffb551cac51b376dfc335" # deploybot v0.3.1
 config:
   app: shortly # /shortly, links' workflows and apps/shortly/deploy/envs/
   githubRepository: easypeasyops/links

@@ -1,6 +1,7 @@
 import base64
 import signal
 import threading
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -91,6 +92,13 @@ def test_the_slash_command_is_acknowledged_and_run(
     assert response.status == 200  # acknowledged; the listener goes on in Bolt's thread
     assert done.wait(5)
     assert [c["text"] for c in ran] == [" status "]
+    # The command is the app's: another app's bot answers /shortly, not /aipostit.
+    done.clear()
+    bolt = app.main.build(replace(settings, app="shortly"), FakeRepo(), verify_token=False)
+    assert bolt.dispatch(BoltRequest(body=COMMAND, mode="socket_mode")).status == 404
+    shortly = {**COMMAND, "command": "/shortly"}
+    assert bolt.dispatch(BoltRequest(body=shortly, mode="socket_mode")).status == 200
+    assert done.wait(5)
 
 
 @pytest.mark.parametrize("connected", [True, False])

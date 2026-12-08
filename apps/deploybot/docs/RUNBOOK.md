@@ -4,21 +4,20 @@ What deploybot is and why it is shaped this way: `docs/ARCHITECTURE.md`.
 
 ## Use it
 
-In #aipostit-deploys:
+The cluster's deploybot runs links' shortly (`APP=shortly`, `GITHUB_REPOSITORY=easypeasyops/links`,
+PT-177). In #shortly-deploys:
 
-- `/aipostit status`: which release staging and prod run (the digests on main). Anyone.
-- `/aipostit release patch` (or `minor`): starts **Bump version**. Its PR merges once `ci` is
-  green and the release goes to staging on its own, so apply a migration it needs first.
-- `/aipostit promote`: starts **Promote to prod**. Review and merge its PR in GitHub.
-- `/aipostit rollback staging` (or `prod`): starts **Roll back**. Staging's PR merges itself;
+- `/shortly status`: which release staging and prod run (the digests on main). Anyone.
+- `/shortly release patch` (or `minor`): starts links' **Bump version**. Its PR merges once
+  `ci` is green and the release goes to staging on its own, so apply a migration it needs first.
+- `/shortly promote`: starts **Promote to prod**. Review and merge its PR in GitHub.
+- `/shortly rollback staging` (or `prod`): starts **Roll back**. Staging's PR merges itself;
   review and merge prod's in GitHub. Again goes back one more release.
 
 The last three are for the users in `ALLOWED_USERS` only. Each reply links to the workflow's
-runs; the PR and the deploy are then posted to the channel as from Actions. `/aipostit` alone,
-or anything it doesn't know, shows the help privately.
-
-For another app (`APP`, below) the command is that app's, as `/shortly` for links' shortly,
-in its own channel.
+runs. `/shortly` alone, or anything it doesn't know, shows the help privately. Another app
+(`APP`, below) gets its own command and channel, as aipostit had `/aipostit` in
+#aipostit-deploys.
 
 ## Settings
 
@@ -28,9 +27,9 @@ in its own channel.
 | `SLACK_BOT_TOKEN` | the bot token `xoxb-…` | yes |
 | `GITHUB_APP_PRIVATE_KEY_BASE64` | the deploybot GitHub App's private key, base64 on one line (below) | yes |
 | `GITHUB_APP_CLIENT_ID` | that App's client ID | no |
-| `GITHUB_APP_INSTALLATION_ID` | its installation on `hotel_social_posts` | no |
+| `GITHUB_APP_INSTALLATION_ID` | its installation, which has `GITHUB_REPOSITORY` (links) among its repositories | no |
 | `SLACK_TEAM_ID` | our workspace's ID (`T…`) | no |
-| `SLACK_CHANNEL_ID` | #aipostit-deploys' ID (`C…`) | no |
+| `SLACK_CHANNEL_ID` | #shortly-deploys' ID (`C…`) | no |
 | `ALLOWED_USERS` | comma-separated Slack user IDs (`U…`) that may release, promote and roll back; empty: no one | no |
 | `GITHUB_REPOSITORY` | optional, `easypeasyops/hotel_social_posts` by default: the repository whose workflows the bot starts | no |
 | `APP` | optional, `aipostit` by default: the app whose releases it runs. The slash command is `/<APP>`, and `status` reads `apps/<APP>/deploy/envs/` in `GITHUB_REPOSITORY` (links' shortly: `APP=shortly`, `GITHUB_REPOSITORY=easypeasyops/links`) | no |
@@ -44,13 +43,15 @@ never go into git: locally a `.env` (ignored), in the cluster the platform's `de
 1. **GitHub App.** In the easypeasyops organization (Settings → Developer settings → GitHub
    Apps), create **deploybot**: no webhook, repository permissions **Contents: read** and
    **Actions: read and write**, nothing else, installable only on this account. Install it on
-   `hotel_social_posts` only. Note its client ID and the installation ID (the number at the
-   end of the installation's settings URL), and generate a private key. Keep it outside the
-   repo, readable only by you, and put it in `.env` base64-encoded on one line (the store's
-   loader reads one line a key):
-   `base64 -i ~/.secrets/deploybot.pem | tr -d '\n'`.
+   the repository in `GITHUB_REPOSITORY` only (links). Note its client ID and the
+   installation ID (the number at the end of the installation's settings URL), and generate
+   a private key. Keep it outside the repo, readable only by you, and write it into `.env`
+   base64-encoded on one line (the store's loader reads one line a key), **without printing
+   it**: base64 is the key itself, so never run the `base64` alone in a shared terminal or a
+   chat (PT-177: a key shown that way had to be rotated):
+   `printf 'GITHUB_APP_PRIVATE_KEY_BASE64=%s\n' "$(base64 -i ~/.secrets/deploybot.pem | tr -d '\n')" >> .env`.
 2. **Slack app.** At api.slack.com/apps, create the app in our workspace with **Socket Mode**
-   on, an app-level token with `connections:write`, the slash command `/aipostit`, and the
+   on, an app-level token with `connections:write`, the slash command `/<APP>` (`/shortly`), and the
    bot scope `commands`. Install it, then copy the bot token. Replies go through each
    command's response URL, so the bot needs no `chat:write`.
 3. Put the three secrets in the platform's `deploybot` store, and the IDs in its deploy values.
@@ -105,7 +106,7 @@ To add someone to the allowed users, add their Slack member ID to `allowedUsers`
   base64 in `.env` was cut short or mangled (it happened on the first deploy: a paste lost the
   end of the line). Rewrite the line from the key file, reload the store and restart:
   `grep -v '^GITHUB_APP_PRIVATE_KEY_BASE64=' .env > .env.new && printf 'GITHUB_APP_PRIVATE_KEY_BASE64=%s\n' "$(base64 -i ~/.secrets/deploybot.pem | tr -d '\n')" >> .env.new && mv .env.new .env`.
-- "`/aipostit …` failed: deploybot's log has the error": something unexpected broke; the log
+- "`/shortly …` failed: deploybot's log has the error": something unexpected broke; the log
   has the traceback (`kubectl -n deploybot-ops logs deploy/deploybot`).
 - "I couldn't read the deploy files from GitHub" or "GitHub didn't start …": the GitHub App's
   key, client ID or installation ID is wrong, the App lost its installation, or (for a start)

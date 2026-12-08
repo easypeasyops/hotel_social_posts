@@ -1,5 +1,6 @@
-"""deploybot: the `/aipostit` slash command over Slack's Socket Mode, an outbound WebSocket,
-so Slack needs no way in to the laptop cluster. `python -m app.main`."""
+"""deploybot: the `/<app>` slash command (`APP`, aipostit by default) over Slack's Socket
+Mode, an outbound WebSocket, so Slack needs no way in to the laptop cluster.
+`python -m app.main`."""
 
 import logging
 import os
@@ -34,21 +35,21 @@ def run(
         )
     except Exception:
         # Whatever broke, the person hears so; Slack would otherwise say the app didn't respond.
-        log.exception("%s ran /aipostit %r: failed", command["user_id"], text)
+        log.exception("%s ran /%s %r: failed", command["user_id"], settings.app, text)
         respond(
-            text=f"`/aipostit {text}` failed: deploybot's log has the error.",
+            text=f"`/{settings.app} {text}` failed: deploybot's log has the error.",
             response_type="ephemeral",
         )
         return
-    log.info("%s ran /aipostit %r", command["user_id"], text)
+    log.info("%s ran /%s %r", command["user_id"], settings.app, text)
     respond(text=reply.text, response_type="in_channel" if reply.public else "ephemeral")
 
 
 def build(settings: Settings, repo: Repository, *, verify_token: bool = True) -> App:
     app = App(token=settings.slack_bot_token, token_verification_enabled=verify_token)
 
-    @app.command("/aipostit")
-    def aipostit(ack: Ack, command: dict[str, Any], respond: Respond) -> None:
+    @app.command(f"/{settings.app}")
+    def slash_command(ack: Ack, command: dict[str, Any], respond: Respond) -> None:
         ack()  # within Slack's 3 seconds; the reply follows through the response URL
         run(command, respond, settings, repo)
 

@@ -4,7 +4,12 @@ deploybot answers the `/aipostit` slash command in Slack's #aipostit-deploys. It
 phase of Slack deploys (the first posts each release and deploy step through an incoming
 webhook: aipostit's `docs/ARCHITECTURE.md`, Release and deploy). It reports what staging and
 prod run, and runs aipostit's release steps by starting this repo's workflows, which open the
-PRs as they do from Actions:
+PRs as they do from Actions. Which app and repository is a setting (`APP`, `GITHUB_REPOSITORY`;
+aipostit and this repo by default), so the same image runs another app's releases from its
+own repo, as links' shortly (`/shortly`), when that repo has the same three workflows and
+`apps/<app>/deploy/envs/` layout. One instance serves one app; aipostit's names below stand
+for whichever it is.
+
 
 | Command | Workflow | What follows |
 |---|---|---|

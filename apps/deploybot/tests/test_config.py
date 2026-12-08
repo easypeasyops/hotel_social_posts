@@ -32,6 +32,14 @@ def test_settings_come_from_the_environment() -> None:
     assert Settings.from_env({**ENV, "ALLOWED_USERS": ""}).allowed_users == frozenset()
     assert settings.github_repository == "easypeasyops/hotel_social_posts"
     assert Settings.from_env({**ENV, "GITHUB_REPOSITORY": "o/r"}).github_repository == "o/r"
+    assert settings.app == "aipostit"
+    assert Settings.from_env({**ENV, "APP": "shortly"}).app == "shortly"
+
+
+@pytest.mark.parametrize("app", ["", "Shortly", "short ly", "/shortly", "-x"])
+def test_an_app_name_the_workflows_would_refuse_fails_at_start(app: str) -> None:
+    with pytest.raises(ValueError, match="not an app name"):
+        Settings.from_env({**ENV, "APP": app})
 
 
 @pytest.mark.parametrize("key", sorted(ENV))

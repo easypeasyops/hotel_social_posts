@@ -17,6 +17,9 @@ The last three are for the users in `ALLOWED_USERS` only. Each reply links to th
 runs; the PR and the deploy are then posted to the channel as from Actions. `/aipostit` alone,
 or anything it doesn't know, shows the help privately.
 
+For another app (`APP`, below) the command is that app's, as `/shortly` for links' shortly,
+in its own channel.
+
 ## Settings
 
 | Variable | What | Secret |
@@ -29,10 +32,11 @@ or anything it doesn't know, shows the help privately.
 | `SLACK_TEAM_ID` | our workspace's ID (`T…`) | no |
 | `SLACK_CHANNEL_ID` | #aipostit-deploys' ID (`C…`) | no |
 | `ALLOWED_USERS` | comma-separated Slack user IDs (`U…`) that may release, promote and roll back; empty: no one | no |
-| `GITHUB_REPOSITORY` | optional, `easypeasyops/hotel_social_posts` by default | no |
+| `GITHUB_REPOSITORY` | optional, `easypeasyops/hotel_social_posts` by default: the repository whose workflows the bot starts | no |
+| `APP` | optional, `aipostit` by default: the app whose releases it runs. The slash command is `/<APP>`, and `status` reads `apps/<APP>/deploy/envs/` in `GITHUB_REPOSITORY` (links' shortly: `APP=shortly`, `GITHUB_REPOSITORY=easypeasyops/links`) | no |
 | `DEPLOYBOT_OFFLINE` | `1` only in CI's kind e2e: no Slack, no GitHub, Ready at once ([ARCHITECTURE](ARCHITECTURE.md)); never in the cluster | no |
 
-All but the last two are required: the bot stops at start, naming the missing one. Secrets
+All but the last three are required: the bot stops at start, naming the missing one. Secrets
 never go into git: locally a `.env` (ignored), in the cluster the platform's `deploybot` store.
 
 ## Set up once

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import httpx
 import pytest
 
@@ -72,7 +74,7 @@ def test_only_our_channel_takes_commands(settings: Settings, channel: str, team:
     ["", "help", "status now", "deploy prod", "release major", "rollback dev", "promote now"],
 )
 def test_anything_else_gets_the_help_privately(settings: Settings, text: str) -> None:
-    assert _run(text, settings).text == HELP
+    assert _run(text, settings).text == HELP.format(app="aipostit")
     assert not _run(text, settings).public
 
 
@@ -143,3 +145,31 @@ def test_github_refusing_the_dispatch_is_said_privately(settings: Settings) -> N
     reply = _run("promote", settings, FakeRepo(fail=True))
     assert not reply.public
     assert "GitHub didn't start" in reply.text
+
+
+def test_another_app_and_repository_come_from_the_settings(settings: Settings) -> None:
+    """links' shortly: its own command, channel message, workflows, env files and runs URL."""
+    shortly = replace(settings, app="shortly", github_repository="easypeasyops/links")
+    repo = FakeRepo(
+        {
+            "apps/shortly/deploy/envs/staging.yaml": STAGING.replace("aipostit", "shortly"),
+            "apps/shortly/deploy/envs/prod.yaml": PROD.replace("aipostit", "shortly"),
+        }
+    )
+    assert _run("status", shortly, repo).text.startswith(
+        "*shortly*: staging runs *v0.5.3*, prod runs *v0.5.2*"
+    )
+    reply = _run("release patch", shortly, repo)
+    assert repo.dispatched == [
+        ("bump.yml", {"app": "shortly", "part": "patch", "requested_by": "emrah"})
+    ]
+    assert "<https://github.com/easypeasyops/links/actions/workflows/bump.yml|bump.yml>" in (
+        reply.text
+    )
+    _run("rollback staging", shortly, repo)
+    assert repo.dispatched[-1] == (
+        "rollback.yml",
+        {"app": "shortly", "env": "staging", "requested_by": "emrah"},
+    )
+    assert _run("status", shortly, repo, channel="C2").text == "`/shortly` works only in <#C1>."
+    assert _run("help", shortly, repo).text.startswith("`/shortly status`")

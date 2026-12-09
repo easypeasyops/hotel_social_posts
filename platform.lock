@@ -1,4 +1,4 @@
 # The platform commit this repo is built, tested and deployed against: CI's reusable
 # workflows are pinned to it (.github/workflows/ci.yml names the same SHA). Renovate moves
 # them together, weekly (.github/renovate.json5).
-easypeasyops/platform@554ee95192f026ad6e4758988885696fee4e040b
+easypeasyops/platform@fef8412d19a82e30815eb4a9b62052a3a5d21f58

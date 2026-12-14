@@ -41,7 +41,7 @@ jobs:
   # The platform's reusable workflows, pinned to platform.lock's commit (keep them equal).
   check:
     needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-python-check.yml@cc87443d587d2792a8fd87f7d6ec13b69f71d196 # platform.lock
+    uses: easypeasyops/platform/.github/workflows/reusable-python-check.yml@8e0064b7493bd7b7ba8c3a329caba1f9c4628922 # platform.lock
     with:
       run: ${{ needs.scope.outputs.full == 'true' }}
       working-directory: apps/aipostit
@@ -53,7 +53,7 @@ jobs:
 
   image:
     needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@cc87443d587d2792a8fd87f7d6ec13b69f71d196 # platform.lock
+    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@8e0064b7493bd7b7ba8c3a329caba1f9c4628922 # platform.lock
     with:
       run: ${{ needs.scope.outputs.full == 'true' }}
       context: apps/aipostit
@@ -63,7 +63,7 @@ jobs:
   # the platform's coverage minimum from the start.
   deploybot-check:
     needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-python-check.yml@cc87443d587d2792a8fd87f7d6ec13b69f71d196 # platform.lock
+    uses: easypeasyops/platform/.github/workflows/reusable-python-check.yml@8e0064b7493bd7b7ba8c3a329caba1f9c4628922 # platform.lock
     with:
       run: ${{ needs.scope.outputs.full == 'true' }}
       working-directory: apps/deploybot
@@ -72,7 +72,7 @@ jobs:
 
   deploybot-image:
     needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@cc87443d587d2792a8fd87f7d6ec13b69f71d196 # platform.lock
+    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@8e0064b7493bd7b7ba8c3a329caba1f9c4628922 # platform.lock
     with:
       run: ${{ needs.scope.outputs.full == 'true' }}
       context: apps/deploybot
@@ -106,7 +106,7 @@ jobs:
         if: needs.scope.outputs.full == 'true'
         with:
           repository: easypeasyops/platform
-          ref: cc87443d587d2792a8fd87f7d6ec13b69f71d196 # platform.lock
+          ref: 8e0064b7493bd7b7ba8c3a329caba1f9c4628922 # platform.lock
           path: platform
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2

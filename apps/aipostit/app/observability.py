@@ -97,14 +97,31 @@ def init_error_tracking(dsn: str, *, environment: str = "", release: str = "") -
     performance tracing either: errors only."""
     if not dsn:
         return
-    # send_default_pii stays at its default, off (tests/test_error_tracking.py holds it
-    # there): the SDK has deprecated the option and warns when it's passed at all.
+    # sentry-sdk 3 collects every category unless told not to (send_default_pii and
+    # include_local_variables are gone), so each one is turned off by name here;
+    # tests/test_error_tracking.py holds them there.
     sentry_sdk.init(
         dsn=dsn,
         environment=environment or None,
         release=release or None,
         max_request_body_size="never",
-        include_local_variables=False,
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            # As before: headers go, with the credential and client-address ones filtered
+            # (the SDK's own list covers Authorization and API keys).
+            "http_headers": {
+                "request": {"mode": "denylist", "terms": ["cookie", "x-forwarded-for", "x-real-ip"]}
+            },
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+            "graphql": {"document": False, "variables": False},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "mcp": {"inputs": False, "outputs": False},
+            "database_query_data": False,
+            "queues": False,
+            "stack_frame_variables": False,
+        },
         traces_sample_rate=0.0,
         before_send=_without_query_string,
     )

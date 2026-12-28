@@ -89,7 +89,12 @@ def test_an_event_carries_no_secrets_of_the_request(events: list[dict[str, Any]]
 def test_no_personal_data_by_default_and_no_tracing(events: list[dict[str, Any]]) -> None:
     create_app()
     client = sentry_sdk.get_client()
-    assert client.should_send_default_pii() is False
+    collected = client.options["data_collection"]
+    assert collected["user_info"] is False
+    assert collected["stack_frame_variables"] is False
+    assert collected["http_bodies"] == []
+    assert collected["cookies"]["mode"] == "off"
+    assert collected["url_query_params"]["mode"] == "off"
     assert client.options["traces_sample_rate"] == 0.0
 
 

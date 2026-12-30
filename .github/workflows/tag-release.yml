@@ -33,7 +33,7 @@ jobs:
         run: |
           version() { python3 -c 'import sys, tomllib; print(tomllib.loads(sys.stdin.read())["project"]["version"])'; }
           tags=""
-          for file in $(git diff --name-only "$BEFORE" HEAD -- 'apps/*/pyproject.toml'); do
+          for file in $(git diff --name-only --diff-filter=d "$BEFORE" HEAD -- 'apps/*/pyproject.toml'); do
             app=$(cut -d/ -f2 <<<"$file")
             new=$(version <"$file")
             old=$(git show "$BEFORE:$file" 2>/dev/null | version 2>/dev/null || true) # a new app has none

@@ -206,7 +206,7 @@ Slack never fails a workflow: without the secret, or when the post fails, the st
 
 ### From Slack
 
-In #aipostit-deploys, `/aipostit status` says which release staging and prod run, and `/aipostit release patch|minor`, `promote` and `rollback staging|prod` start the same workflows as above, for the users deploybot allows. They only open PRs: prod's still wait for your review in GitHub. deploybot is its own app (`apps/deploybot/`, its RUNBOOK): if it doesn't answer, use Actions.
+Not today: [deploybot](https://github.com/easypeasyops/platform/tree/main/tools/deploybot), which answered `/aipostit` in #aipostit-deploys, now runs only links' `/shortly`. Use Actions, as above.
 
 ## Deployment and release checklist
 

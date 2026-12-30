@@ -3,7 +3,7 @@
 version: 2
 updates:
   - package-ecosystem: uv
-    directories: [/apps/aipostit, /apps/deploybot]
+    directories: [/apps/aipostit]
     schedule:
       interval: weekly
     groups:
@@ -32,6 +32,6 @@ updates:
       - dependency-name: easypeasyops/platform/*
 
   - package-ecosystem: docker # bumps the base image digests in the Dockerfiles
-    directories: [/apps/aipostit, /apps/deploybot]
+    directories: [/apps/aipostit]
     schedule:
       interval: weekly

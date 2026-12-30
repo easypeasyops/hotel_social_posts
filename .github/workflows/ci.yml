@@ -59,26 +59,6 @@ jobs:
       context: apps/aipostit
       smoke-command: AIPOSTIT_IMAGE="$IMAGE" apps/aipostit/scripts/smoke.sh
 
-  # deploybot (apps/deploybot/): the /aipostit Slack command. Its own checks and image, with
-  # the platform's coverage minimum from the start.
-  deploybot-check:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-python-check.yml@1448d0450564ab3c3db24726056d2b82be42a142 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.full == 'true' }}
-      working-directory: apps/deploybot
-      typecheck-paths: app tests
-      coverage-min: 90
-
-  deploybot-image:
-    needs: scope
-    uses: easypeasyops/platform/.github/workflows/reusable-image.yml@1448d0450564ab3c3db24726056d2b82be42a142 # platform.lock
-    with:
-      run: ${{ needs.scope.outputs.full == 'true' }}
-      context: apps/deploybot
-      # It needs Slack to start; the smoke test is that the image imports its code.
-      smoke-command: docker run --rm "$IMAGE" python -c "import app.main"
-
   # Each app's deploy values (apps/<app>/deploy/), rendered for each environment with the
   # platform's service chart (CHART, in the scope job) as Argo CD will, and schema-checked.
   deploy:
@@ -149,7 +129,7 @@ jobs:
   gate:
     name: ci
     if: always()
-    needs: [scope, check, image, deploy, deploybot-check, deploybot-image]
+    needs: [scope, check, image, deploy]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

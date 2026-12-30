@@ -9,13 +9,11 @@ Each app lives in its own folder under `apps/`, with its code, deploy values, sc
 | App | What it is | Docs |
 | --- | --- | --- |
 | [aipostit](apps/aipostit/) | Hotel content: Claude drafts, DeepL translations, Buffer publishing; FastAPI with a Celery worker, data in Supabase | [Architecture](apps/aipostit/docs/ARCHITECTURE.md) · [Runbook](apps/aipostit/docs/RUNBOOK.md) · [Product](apps/aipostit/docs/product/) |
-| [deploybot](apps/deploybot/) | A Slack command, `/<app>` in `#<app>-deploys` (Socket Mode), that runs an app's release steps (`status`, `release`, `promote`, `rollback`) through that app's repo's workflows. Which app is a setting (`APP`) | [Architecture](apps/deploybot/docs/ARCHITECTURE.md) · [Runbook](apps/deploybot/docs/RUNBOOK.md) |
 
 **What runs where.** aipostit is off the platform since 2026-12-07
 ([platform #552](https://github.com/easypeasyops/platform/pull/552)): its code stays here, but
-no environment runs it. deploybot runs in the platform's `deploybot-ops` namespace as
-`/shortly` for [links](https://github.com/easypeasyops/links)' shortly (`APP=shortly`), from
-`apps/deploybot/deploy/` here.
+no environment runs it. deploybot, the Slack bot that was its `/aipostit` command, moved to
+[platform's `tools/deploybot/`](https://github.com/easypeasyops/platform/tree/main/tools/deploybot).
 
 CI (`.github/workflows/ci.yml`) runs the platform's reusable checks on every pull request;
 `ci` is the one check a merge needs. Each app runs its checks from its own folder (`uv run

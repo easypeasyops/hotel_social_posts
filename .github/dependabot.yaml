@@ -17,16 +17,14 @@ updates:
       # A major update (anthropic 0.x to 2.x, redis 5 to 8) arrives in a PR of its own: it can
       # break the code, and in a group it blocked six harmless updates with it (#16).
       # A PR waits if any update in it does, so what merges itself (dev tools, patches) has
-      # PRs of its own. An update goes in the first group it matches.
+      # PRs of its own. Other minor updates have no group: while a group's PR is open,
+      # Dependabot opens nothing else for any package the group's patterns match.
       python-dev: # the dev group in pyproject.toml
         patterns: [fakeredis, mypy, "pytest*", pyyaml, respx, ruff, "types-*"]
         update-types: [minor, patch]
       python-patch:
         patterns: ["*"]
         update-types: [patch]
-      python-minor:
-        patterns: ["*"]
-        update-types: [minor]
 
   - package-ecosystem: github-actions # bumps the pinned SHAs (and their # vX comments)
     directory: /
@@ -35,13 +33,10 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # A major update arrives in a PR of its own: its inputs or behaviour can change.
+      # A minor or major update arrives in a PR of its own: its inputs or behaviour can change.
       actions-patch:
         patterns: ["*"]
         update-types: [patch]
-      actions-minor:
-        patterns: ["*"]
-        update-types: [minor]
     ignore:
       # The platform's reusable workflows move with platform.lock, in a PR of their own.
       # Dependabot names each by its path (easypeasyops/platform/.github/workflows/<file>),
